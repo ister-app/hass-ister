@@ -23,6 +23,19 @@ on the devices themselves.
 Playback state is pushed by the server (a GraphQL subscription), so the entities follow a pause
 or a skip as soon as the player reports it. Whether a device is online is polled every 30 seconds.
 
+### Is the device reachable?
+
+Every device also gets two diagnostic entities:
+
+| Entity | Meaning |
+|---|---|
+| `binary_sensor.<device>_connected` | on while the Ister app on that device is open and connected to the server. Only then does a "play this" or a transfer arrive; the server drops a command for a device that is not listening. |
+| `sensor.<device>_last_seen` | when the server last heard from the device (it records this at most once a minute). |
+
+Use the first one as a condition in an automation, so it does not try to start music on a TV
+whose app is closed. It is the server's view, refreshed every 30 seconds: a device that just
+lost its network still reads as connected until the server times its presence out.
+
 ### Volume
 
 Volume needs a server and a player that know the volume command (added to both together with

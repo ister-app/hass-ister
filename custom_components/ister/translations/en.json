@@ -44,5 +44,17 @@
         }
       }
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      }
+    },
+    "sensor": {
+      "last_seen": {
+        "name": "Last seen"
+      }
+    }
   }
 }

@@ -9,6 +9,13 @@ from typing import Any
 from homeassistant.util import dt as dt_util
 
 
+def _parse_time(value: str | None) -> datetime | None:
+    parsed = dt_util.parse_datetime(value or "")
+    if parsed is not None and parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.UTC)
+    return parsed
+
+
 @dataclass(frozen=True, slots=True)
 class IsterDevice:
     """One of the user's registered players."""
@@ -17,6 +24,8 @@ class IsterDevice:
     name: str
     platform: str
     online: bool
+    # The server bumps this at most once a minute while the device is connected.
+    last_seen: datetime | None = None
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> IsterDevice:
@@ -25,6 +34,7 @@ class IsterDevice:
             name=data.get("name") or "Ister player",
             platform=data.get("platform") or "OTHER",
             online=bool(data.get("online")),
+            last_seen=_parse_time(data.get("lastSeenAt")),
         )
 
 

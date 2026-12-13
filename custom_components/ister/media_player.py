@@ -20,18 +20,18 @@ from homeassistant.components.media_player import (
     SearchMedia,
     SearchMediaQuery,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_platform
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 import voluptuous as vol
 
 from . import queries
 from .browse import IsterBrowser
-from .const import ARTWORK_WIDTH, CONF_SERVER_URL, DOMAIN, THUMBNAIL_WIDTH
+from .const import ARTWORK_WIDTH, THUMBNAIL_WIDTH
 from .coordinator import IsterConfigEntry, IsterCoordinator
+from .entity import async_add_per_device, device_identifier, device_info_for
 from .errors import IsterError
 from .models import IsterDevice, IsterSession, MediaDetails
 
@@ -66,16 +66,6 @@ _CONTENT_TYPE = {
     "GAME": MediaType.GAME,
 }
 
-_PLATFORM_MODEL = {
-    "ANDROID": "Android",
-    "ANDROID_TV": "Android TV",
-    "IOS": "iOS",
-    "LINUX": "Linux",
-    "MACOS": "macOS",
-    "WINDOWS": "Windows",
-    "WEB": "Web",
-}
-
 _REPEAT_FROM_SERVER = {"NONE": RepeatMode.OFF, "ALL": RepeatMode.ALL, "ONE": RepeatMode.ONE}
 _REPEAT_TO_SERVER = {mode: name for name, mode in _REPEAT_FROM_SERVER.items()}
 
@@ -86,18 +76,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add an entity per device, and for every device registered later."""
-    coordinator = entry.runtime_data.coordinator
-    known: set[str] = set()
-
-    @callback
-    def _add_new() -> None:
-        new = [d for d in coordinator.data.devices.values() if d.device_id not in known]
-        if new:
-            known.update(d.device_id for d in new)
-            async_add_entities(IsterMediaPlayer(coordinator, d) for d in new)
-
-    _add_new()
-    entry.async_on_unload(coordinator.async_add_listener(_add_new))
+    async_add_per_device(
+        entry, async_add_entities, lambda coordinator, device: [IsterMediaPlayer(coordinator, device)]
+    )
 
     entity_platform.async_get_current_platform().async_register_entity_service(
         SERVICE_TRANSFER_PLAYBACK,
@@ -115,20 +96,11 @@ class IsterMediaPlayer(CoordinatorEntity[IsterCoordinator], MediaPlayerEntity):
     def __init__(self, coordinator: IsterCoordinator, device: IsterDevice) -> None:
         super().__init__(coordinator)
         self._device_id = device.device_id
-        entry = coordinator.config_entry
-        # A device id is only unique per user, hence the user in both ids.
-        identifier = f"{coordinator.user_id}_{device.device_id}"
-        self._attr_unique_id = identifier
+        self._attr_unique_id = device_identifier(coordinator, device.device_id)
         self._attr_device_class = (
             MediaPlayerDeviceClass.TV if device.platform == "ANDROID_TV" else None
         )
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, identifier)},
-            name=device.name,
-            manufacturer="Ister",
-            model=_PLATFORM_MODEL.get(device.platform, "Player"),
-            configuration_url=entry.data[CONF_SERVER_URL],
-        )
+        self._attr_device_info = device_info_for(coordinator, device)
         self._image: tuple[str, bytes, str | None] | None = None
         self._browser = IsterBrowser(
             coordinator.client, self._thumbnail_url, coordinator.hass.config.language

@@ -17,7 +17,7 @@ from .const import CONF_OIDC_URL, CONF_SERVER_URL, CONF_TOKEN, CONF_USER_ID, DOM
 from .coordinator import IsterConfigEntry, IsterCoordinator, IsterRuntime
 from .errors import IsterAuthError, IsterError
 
-PLATFORMS = [Platform.MEDIA_PLAYER]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.MEDIA_PLAYER, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: IsterConfigEntry) -> bool:
