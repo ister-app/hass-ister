@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Verbinden met een Ister-server",
+        "description": "Vul het adres van je Ister-server in, hetzelfde adres dat je in de Ister-player gebruikt.",
+        "data": {
+          "server": "Serveradres"
+        },
+        "data_description": {
+          "server": "Bijvoorbeeld media.example.com"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen",
+        "description": "De login voor {server} is niet meer geldig. Ga verder om opnieuw in te loggen."
+      }
+    },
+    "progress": {
+      "wait_for_authorization": "Open [{url}]({url}) om in te loggen bij {server} en keur het verzoek goed. Vul **{code}** in als om een code wordt gevraagd.\n\nDit venster gaat vanzelf verder zodra je hebt goedgekeurd."
+    },
+    "error": {
+      "cannot_connect": "De server of de inlogdienst is niet bereikbaar.",
+      "not_ister": "Op dit adres is geen Ister-server gevonden.",
+      "device_flow_unsupported": "De inlogdienst van deze server staat inloggen met een apparaatcode niet toe. Zet de OAuth 2.0 device authorization grant aan voor de client `ister`."
+    },
+    "abort": {
+      "already_configured": "Dit account is al ingesteld voor deze server.",
+      "authorization_failed": "De login is niet goedgekeurd, of de code is verlopen.",
+      "cannot_connect": "De server of de inlogdienst is niet bereikbaar.",
+      "device_flow_unsupported": "De inlogdienst van deze server staat inloggen met een apparaatcode niet toe. Zet de OAuth 2.0 device authorization grant aan voor de client `ister`.",
+      "reauth_successful": "Opnieuw ingelogd.",
+      "wrong_account": "Je bent ingelogd als een andere gebruiker dan waar deze koppeling bij hoort."
+    }
+  },
+  "services": {
+    "transfer_playback": {
+      "name": "Afspelen verplaatsen",
+      "description": "Verplaatst wat op een Ister-player speelt naar een andere player van hetzelfde account, op dezelfde positie.",
+      "fields": {
+        "target": {
+          "name": "Doelplayer",
+          "description": "De player die het overneemt. De Ister-app moet daarop open staan."
+        }
+      }
+    }
+  }
+}

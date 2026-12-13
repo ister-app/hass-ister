@@ -1,0 +1,7 @@
+{
+  "services": {
+    "transfer_playback": {
+      "service": "mdi:cast"
+    }
+  }
+}

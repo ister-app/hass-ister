@@ -1,0 +1,12 @@
+transfer_playback:
+  target:
+    entity:
+      integration: ister
+      domain: media_player
+  fields:
+    target:
+      required: true
+      selector:
+        entity:
+          integration: ister
+          domain: media_player

@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to an Ister server",
+        "description": "Enter the address of your Ister server, the same one you use in the Ister player.",
+        "data": {
+          "server": "Server address"
+        },
+        "data_description": {
+          "server": "For example media.example.com"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The login for {server} is no longer valid. Continue to log in again."
+      }
+    },
+    "progress": {
+      "wait_for_authorization": "To log in to {server}, open [{url}]({url}) and approve the request. If asked for a code, enter **{code}**.\n\nThis window continues by itself once you have approved."
+    },
+    "error": {
+      "cannot_connect": "The server or its login provider could not be reached.",
+      "not_ister": "No Ister server was found at this address.",
+      "device_flow_unsupported": "The login provider of this server does not allow logging in with a device code. Enable the OAuth 2.0 device authorization grant for the `ister` client."
+    },
+    "abort": {
+      "already_configured": "This account is already set up for this server.",
+      "authorization_failed": "The login was not approved, or the code expired.",
+      "cannot_connect": "The server or its login provider could not be reached.",
+      "device_flow_unsupported": "The login provider of this server does not allow logging in with a device code. Enable the OAuth 2.0 device authorization grant for the `ister` client.",
+      "reauth_successful": "Logged in again.",
+      "wrong_account": "You logged in as a different user than this entry belongs to."
+    }
+  },
+  "services": {
+    "transfer_playback": {
+      "name": "Transfer playback",
+      "description": "Moves what is playing on one Ister player to another player of the same account, at the same position.",
+      "fields": {
+        "target": {
+          "name": "Target player",
+          "description": "The player that takes over. The Ister app has to be open on it."
+        }
+      }
+    }
+  }
+}
