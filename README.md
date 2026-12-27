@@ -141,8 +141,12 @@ delivers a command to a device that is listening, and nothing can wake a closed 
 - An epub or comic being read and a game being played show up as `on`, with `activity` and
   `progress` attributes. There is nothing to pause, so no controls.
 - A level of the media browser shows at most 1000 items; use search for a very large library.
-- When the login expires (the provider's session ended, or access was revoked) Home Assistant
-  asks you to log in again; the entities stay.
+- The integration asks the login provider for `offline_access` when the provider offers it, so
+  the login does not end with the provider's browser session. On Keycloak it then lasts as long
+  as *Offline Session Idle* (30 days by default) since the last use — and Home Assistant uses it
+  all the time. Without that scope the login follows *SSO Session Idle* / *SSO Session Max*.
+- When the login expires (the session ended, or access was revoked) Home Assistant asks you to
+  log in again; the entities stay.
 
 ## Development
 

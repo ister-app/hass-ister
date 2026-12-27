@@ -82,6 +82,35 @@ async def test_device_flow(fake: FakeIster, http: aiohttp.ClientSession) -> None
     assert token["expires_at"] > time.time()
 
 
+async def test_device_flow_asks_for_offline_access(
+    fake: FakeIster, http: aiohttp.ClientSession
+) -> None:
+    fake.scopes_supported = ["openid", "offline_access"]
+    endpoints = await auth.async_discover(http, f"{fake.base}/oidc")
+    await auth.async_start_device_flow(http, endpoints)
+    assert fake.requested_scopes == ["openid offline_access"]
+
+
+async def test_device_flow_without_offline_access(
+    fake: FakeIster, http: aiohttp.ClientSession
+) -> None:
+    # Not advertised: not asked for.
+    endpoints = await auth.async_discover(http, f"{fake.base}/oidc")
+    await auth.async_start_device_flow(http, endpoints)
+    assert fake.requested_scopes == ["openid"]
+
+
+async def test_device_flow_offline_access_refused(
+    fake: FakeIster, http: aiohttp.ClientSession
+) -> None:
+    fake.scopes_supported = ["openid", "offline_access"]
+    fake.offline_allowed = False
+    endpoints = await auth.async_discover(http, f"{fake.base}/oidc")
+    authorization = await auth.async_start_device_flow(http, endpoints)
+    assert authorization.user_code == "ABCD-EFGH"
+    assert fake.requested_scopes == ["openid offline_access", "openid"]
+
+
 async def test_device_flow_denied(fake: FakeIster, http: aiohttp.ClientSession) -> None:
     endpoints = await auth.async_discover(http, f"{fake.base}/oidc")
     authorization = await auth.async_start_device_flow(http, endpoints)

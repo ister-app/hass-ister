@@ -12,6 +12,7 @@ LOGGER = logging.getLogger(__package__)
 # device flow below needs PKCE on Keycloak, and PKCE is harmless elsewhere.
 OIDC_CLIENT_ID = "ister"
 OIDC_SCOPE = "openid"
+OIDC_SCOPE_OFFLINE = "offline_access"
 
 CONF_SERVER = "server"
 CONF_SERVER_NAME = "server_name"

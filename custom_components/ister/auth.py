@@ -18,7 +18,7 @@ from typing import Any
 
 import aiohttp
 
-from .const import LOGGER, OIDC_CLIENT_ID, OIDC_SCOPE
+from .const import LOGGER, OIDC_CLIENT_ID, OIDC_SCOPE, OIDC_SCOPE_OFFLINE
 from .errors import IsterAuthError, IsterConnectionError, IsterDeviceFlowUnsupported
 
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
@@ -34,6 +34,8 @@ class OidcEndpoints:
 
     token: str
     device_authorization: str
+    # Whether the provider knows the offline_access scope.
+    offline_access: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,7 +74,11 @@ async def async_discover(session: aiohttp.ClientSession, oidc_url: str) -> OidcE
         raise IsterDeviceFlowUnsupported(
             "The login provider does not offer the device authorization flow"
         )
-    return OidcEndpoints(token=token, device_authorization=device)
+    return OidcEndpoints(
+        token=token,
+        device_authorization=device,
+        offline_access=OIDC_SCOPE_OFFLINE in (document.get("scopes_supported") or ()),
+    )
 
 
 async def _post_form(
@@ -113,16 +119,28 @@ async def async_start_device_flow(
         .rstrip(b"=")
         .decode()
     )
-    status, body = await _post_form(
-        session,
-        endpoints.device_authorization,
-        {
-            "client_id": OIDC_CLIENT_ID,
-            "scope": OIDC_SCOPE,
-            "code_challenge": challenge,
-            "code_challenge_method": "S256",
-        },
-    )
+
+    async def request(scope: str) -> tuple[int, dict[str, Any]]:
+        return await _post_form(
+            session,
+            endpoints.device_authorization,
+            {
+                "client_id": OIDC_CLIENT_ID,
+                "scope": scope,
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+            },
+        )
+
+    # With offline_access the refresh token outlives the provider's browser
+    # session, so the login lasts as long as it is used now and then.
+    if endpoints.offline_access:
+        status, body = await request(f"{OIDC_SCOPE} {OIDC_SCOPE_OFFLINE}")
+        if status >= 400 and body.get("error") == "invalid_scope":
+            # The provider knows the scope but this client may not ask for it.
+            status, body = await request(OIDC_SCOPE)
+    else:
+        status, body = await request(OIDC_SCOPE)
     if status >= 400 or "device_code" not in body:
         description = body.get("error_description") or body.get("error") or status
         raise IsterDeviceFlowUnsupported(f"Device login was refused: {description}")

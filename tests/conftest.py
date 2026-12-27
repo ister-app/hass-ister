@@ -44,6 +44,9 @@ class FakeIster:
         self.pending_polls = 1
         self.device_flow = True
         self.deny_login = False
+        self.scopes_supported: list[str] | None = None
+        self.offline_allowed = True
+        self.requested_scopes: list[str] = []
         self.access_token = "access-1"
         self.refresh_token = "refresh-1"
         self.refreshes = 0
@@ -78,7 +81,9 @@ class FakeIster:
             f"Fake Ister\n{self.base}/oidc/.well-known/openid-configuration\n{self.base}/api\n"))
 
     async def discovery(self, request: web.Request) -> web.Response:
-        document = {"token_endpoint": f"{self.base}/oidc/token"}
+        document: dict[str, Any] = {"token_endpoint": f"{self.base}/oidc/token"}
+        if self.scopes_supported is not None:
+            document["scopes_supported"] = self.scopes_supported
         if self.device_flow:
             document["device_authorization_endpoint"] = f"{self.base}/oidc/device"
         return web.json_response(document)
@@ -87,6 +92,9 @@ class FakeIster:
         form = await request.post()
         assert form["client_id"] == "ister"
         assert form["code_challenge_method"] == "S256" and form["code_challenge"]
+        self.requested_scopes.append(str(form["scope"]))
+        if "offline_access" in str(form["scope"]).split() and not self.offline_allowed:
+            return web.json_response({"error": "invalid_scope"}, status=400)
         return web.json_response({
             "device_code": "device-code", "user_code": "ABCD-EFGH",
             "verification_uri": f"{self.base}/activate",
